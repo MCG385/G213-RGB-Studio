@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version="${1:-2.2.0}"
+version="${1:-2.2.1}"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
