@@ -26,6 +26,29 @@ A lightweight Python/Tkinter desktop controller powered by the [g810-led](https:
 
 Flashing effects may be unsuitable for photosensitive users.
 
+## Keyboard compatibility
+
+The application currently uses the G213-specific five-region protocol. Other models are supported by the upstream driver, not yet by this GUI.
+
+| Model | Upstream CLI | Lighting capability | Studio status |
+| --- | --- | --- | --- |
+| G213 Prodigy | g213-led | Five RGB regions | Hardware-tested by project owner on Ubuntu |
+| G410 Atlas Spectrum | g410-led | Per-key RGB | Planned / untested |
+| G413 Carbon | g413-led | Global single-color intensity | Planned / untested |
+| G512 Carbon | g512-led | Per-key RGB | Planned / untested |
+| G513 Carbon | g513-led | Per-key RGB | Planned / untested |
+| G610 Orion Brown / Red | g610-led | Per-key single-color intensity | Planned / untested |
+| G810 Orion Spectrum | g810-led | Per-key RGB | Planned / untested |
+| G815 LIGHTSYNC | g815-led | Per-key RGB | Planned / untested |
+| G910 Orion Spark / Spectrum | g910-led | Per-key RGB | Planned / untested |
+| G PRO (original supported model) | gpro-led | Per-key RGB | Planned / untested |
+
+Source: [upstream compatibility list](https://github.com/MatMoul/g810-led) and [driver capability definitions](https://github.com/MatMoul/g810-led/blob/master/src/helpers/help.h). Other models require a model-specific backend and access configuration. Do not assume compatibility with newer variants sharing the same marketing name.
+
+## Hardware validation
+
+The project owner reports successful operation on a physical G213 under Ubuntu. Individual effect-by-effect results and other keyboard models have not been independently verified.
+
 ## Installation (Ubuntu / Debian)
 
 Connect your G213 and run:
@@ -67,10 +90,10 @@ Reconnect the keyboard. This removes the custom access rule but leaves installed
 
 ## Limitations and status
 
-Version 2.0.0 source publication. Physical hardware validation is pending. The G213 has five lighting zones, not per-key RGB. Animation smoothness depends on driver and USB command throughput. Audio visualization, screen sampling and reactive typing are not implemented.
+Version 2.0.0 source publication. Physical G213 operation confirmed by the project owner. The G213 has five lighting zones, not per-key RGB. Animation smoothness depends on driver and USB command throughput. Audio visualization, screen sampling and reactive typing are not implemented.
 
 ## Credits
 
 Thanks to the maintainers and contributors of [g810-led](https://github.com/MatMoul/g810-led). This independent project is not affiliated with Logitech.
 
-A source license has not yet been selected.
+The Studio source is licensed under MIT; the separately installed g810-led driver retains its own license.
