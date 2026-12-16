@@ -84,7 +84,7 @@ python3 G213-RGB-Studio.py
 
 Choose an effect and click **Start / Anwenden**. Click a preview zone to set its color. Use **Stopp** to freeze the animation, **Aus** to turn lighting off, and the profile buttons to save or load settings.
 
-Keep the application open for software animations. Run it as your normal user, not root.
+Closing the window hides it while software animations continue in the desktop session. Launch the application again to reopen the existing window. Use **Beenden** to fully exit. The last profile is saved under the XDG configuration directory. For optional login startup, add `g213-rgb-studio --background` to your desktop startup applications. This is a desktop-session background process, not a systemd service. Tray integration and automatic USB recovery are not implemented. Run it as your normal user, not root.
 
 ## Troubleshooting
 
