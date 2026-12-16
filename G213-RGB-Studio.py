@@ -128,4 +128,70 @@ for i,(label,var,a,b) in enumerate([('Tempo',speed,.15,4),('Helligkeit',brightne
 b=ttk.Frame(f);b.pack(fill='x');
 for title,fn in [('Start / Anwenden',apply),('Stopp',stop),('Aus',off),('Profil speichern',save),('Profil laden',load)]:ttk.Button(b,text=title,command=fn).pack(side='left',padx=3)
 ttk.Label(f,text='Klicke auf eine Zone, um ihre Farbe zu ändern. Animationen laufen, solange das Programm offen ist.',wraplength=700).pack(anchor='w',pady=18)
-ttk.Label(f,textvariable=status,wraplength=700).pack(anchor='w');root.after(160,tick);root.mainloop()
+ttk.Label(f,textvariable=status,wraplength=700).pack(anchor='w');root.after(160,tick)
+# Keep the animation engine alive when the window is closed.
+import os, signal, socket
+runtime = pathlib.Path(os.environ.get('XDG_RUNTIME_DIR', '/tmp'))
+address = str(runtime / ('g213-rgb-studio-' + str(os.getuid()) + '.sock'))
+listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+try:
+    listener.bind(address)
+except OSError:
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(1)
+            client.connect(address)
+            client.sendall(b'show')
+        root.destroy()
+        raise SystemExit(0)
+    except OSError:
+        pathlib.Path(address).unlink(missing_ok=True)
+        listener.bind(address)
+os.chmod(address, 0o600)
+listener.listen(4)
+listener.setblocking(False)
+config = pathlib.Path(os.environ.get('XDG_CONFIG_HOME', str(pathlib.Path.home()/'.config'))) / 'g213-rgb-studio' / 'last-profile.json'
+def persist():
+    config.parent.mkdir(parents=True, exist_ok=True)
+    tmp = config.with_suffix('.tmp')
+    tmp.write_text(json.dumps(dict(mode=mode.get(),color=color.get(),zones=zones,speed=speed.get(),brightness=brightness.get(),running=running)))
+    tmp.replace(config)
+def hide():
+    try: persist()
+    except OSError as e: status.set(str(e))
+    root.withdraw()
+def quit_app():
+    try: persist()
+    except OSError: pass
+    listener.close()
+    pathlib.Path(address).unlink(missing_ok=True)
+    root.destroy()
+def poll():
+    try:
+        conn,_ = listener.accept()
+        with conn:
+            conn.settimeout(.1)
+            if conn.recv(32)==b'show':
+                root.deiconify()
+                root.lift()
+    except (BlockingIOError, TimeoutError, OSError): pass
+    root.after(250,poll)
+def autosave():
+    try: persist()
+    except OSError: pass
+    root.after(5000,autosave)
+root.protocol('WM_DELETE_WINDOW',hide)
+ttk.Button(b,text='Beenden',command=quit_app).pack(side='left',padx=3)
+try:
+    d=json.loads(config.read_text())
+    if d['mode'] in MODES and len(d['zones'])==5:
+        for c in [d['color']]+d['zones']: rgb(c)
+        mode.set(d['mode']);color.set(d['color']);zones[:]=d['zones']
+        speed.set(float(d['speed']));brightness.set(float(d['brightness']))
+        swatch.configure(bg=color.get())
+        if d.get('running'): apply()
+except (OSError,ValueError,KeyError,TypeError): pass
+if '--background' in __import__('sys').argv: root.withdraw()
+root.after(250,poll)
+root.after(5000,autosave)
+root.mainloop()
