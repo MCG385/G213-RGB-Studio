@@ -4,7 +4,7 @@ from tkinter import ttk,colorchooser,filedialog,messagebox
 import math,colorsys,random,time,subprocess,shutil,threading,queue,json,pathlib
 EXE=shutil.which('g213-led')
 MODES=['Einfarbig','5 Zonen','Aus','Rainbow Flow','Knight Rider','Fire','Ocean','Aurora','Police','Gewitter','Nuclear','Sunset','Heartbeat','Casino','Ice','Cyberpunk','Lava','Komet','Scanner','Atmen','CPU-Auslastung','CPU-Temperatur','Eigene Welle']
-root=tk.Tk();root.title('G213 RGB Studio 2.0');root.geometry('780x620');root.configure(bg='#151923')
+root=tk.Tk();root.title('G213 RGB Studio 2.2.1');root.geometry('780x620');root.configure(bg='#151923')
 style=ttk.Style();style.theme_use('clam');style.configure('.',background='#151923',foreground='#e5e9f2',fieldbackground='#293142');style.configure('TButton',background='#303b52');style.map('TCombobox',fieldbackground=[('readonly','#293142')],foreground=[('readonly','#ffffff')]);style.configure('TLabel',background='#151923')
 mode=tk.StringVar(value='Rainbow Flow');color=tk.StringVar(value='#8000ff');speed=tk.DoubleVar(value=1);brightness=tk.DoubleVar(value=85);zones=['#ff0000','#ff8000','#00ff00','#0088ff','#8000ff'];status=tk.StringVar(value='Bereit');running=False;start=0;last=None;frames=queue.Queue(maxsize=1);results=queue.Queue();generation=0;closed=False
 
@@ -116,7 +116,7 @@ def load():
         mode.set(d['mode']);color.set(d['color']);zones[:]=d['zones'];speed.set(float(d['speed']));brightness.set(float(d['brightness']));swatch.configure(bg=color.get());apply()
     except Exception as e:messagebox.showerror('Profil','Ungültiges Profil: '+str(e))
 f=ttk.Frame(root,padding=24);f.pack(fill='both',expand=True)
-ttk.Label(f,text='G213  /  RGB STUDIO 2.0',font=('Sans',24,'bold')).pack(anchor='w');ttk.Label(f,text='FÜNF ZONEN  •  LIVE-EFFEKTE  •  LOKALE STEUERUNG').pack(anchor='w',pady=(0,16))
+ttk.Label(f,text='G213  /  RGB STUDIO 2.2.1',font=('Sans',24,'bold')).pack(anchor='w');ttk.Label(f,text='FÜNF ZONEN  •  LIVE-EFFEKTE  •  LOKALE STEUERUNG').pack(anchor='w',pady=(0,16))
 canvas=tk.Canvas(f,height=155,bg='#10131b',highlightthickness=0);canvas.pack(fill='x');rects=[]
 for i in range(5):
     r=canvas.create_rectangle(12+i*140,15,144+i*140,140,fill=zones[i],outline='#394052',width=2);rects.append(r);canvas.tag_bind(r,'<Button-1>',lambda e,i=i:pick(i));a=canvas.create_text(78+i*140,78,text=f'ZONE {i+1}',fill='white',font=('Sans',11,'bold'));canvas.tag_bind(a,'<Button-1>',lambda e,i=i:pick(i))
@@ -131,22 +131,30 @@ ttk.Label(f,text='Klicke auf eine Zone, um ihre Farbe zu ändern. Animationen la
 ttk.Label(f,textvariable=status,wraplength=700).pack(anchor='w');root.after(160,tick)
 # Keep the animation engine alive when the window is closed.
 import os, signal, socket
-runtime = pathlib.Path(os.environ.get('XDG_RUNTIME_DIR', '/tmp'))
-address = str(runtime / ('g213-rgb-studio-' + str(os.getuid()) + '.sock'))
-listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+# A private runtime directory and advisory lock prevent concurrent starts.
+import fcntl
+runtime = pathlib.Path(os.environ.get('XDG_RUNTIME_DIR', str(pathlib.Path.home()/'.cache'))) / 'g213-rgb-studio'
+runtime.mkdir(mode=0o700, parents=True, exist_ok=True)
+address = str(runtime / 'control.sock')
+instance_lock = open(runtime / 'instance.lock', 'a')
 try:
-    listener.bind(address)
-except OSError:
-    try:
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-            client.settimeout(1)
-            client.connect(address)
-            client.sendall(b'show')
-        root.destroy()
-        raise SystemExit(0)
-    except OSError:
-        pathlib.Path(address).unlink(missing_ok=True)
-        listener.bind(address)
+    fcntl.flock(instance_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    for attempt in range(20):
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+                client.settimeout(.2)
+                client.connect(address)
+                if '--background' not in __import__('sys').argv:
+                    client.sendall(b'show')
+            break
+        except OSError:
+            time.sleep(.1)
+    root.destroy()
+    raise SystemExit(0)
+pathlib.Path(address).unlink(missing_ok=True)
+listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+listener.bind(address)
 os.chmod(address, 0o600)
 listener.listen(4)
 listener.setblocking(False)
