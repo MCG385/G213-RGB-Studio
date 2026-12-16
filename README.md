@@ -49,7 +49,22 @@ Source: [upstream compatibility list](https://github.com/MatMoul/g810-led) and [
 
 The project owner reports successful operation on a physical G213 under Ubuntu. Individual effect-by-effect results and other keyboard models have not been independently verified.
 
-## Installation (Ubuntu / Debian)
+## Native desktop installation (2.1.0)
+
+Download the Debian package from [Releases](https://github.com/MCG385/G213-RGB-Studio/releases) once a tagged release has been built, or build it locally:
+
+```bash
+git clone https://github.com/MCG385/G213-RGB-Studio.git
+cd G213-RGB-Studio
+bash packaging/build-deb.sh
+sudo apt install ./dist/g213-rgb-studio_2.1.0_all.deb
+```
+
+Reconnect the keyboard, then launch **G213 RGB Studio** from the desktop application menu or run `g213-rgb-studio`. No terminal or root privileges are required for normal use. Remove with `sudo apt remove g213-rgb-studio`. If you previously used the legacy installer, run `bash uninstall.sh` to remove its separate access rule.
+
+GitHub Actions builds packages on main and publishes release assets on new version tags. Package installation has not yet been hardware-tested.
+
+## Legacy installation (Ubuntu / Debian)
 
 Connect your G213 and run:
 
