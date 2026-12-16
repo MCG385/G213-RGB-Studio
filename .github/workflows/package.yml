@@ -1,0 +1,45 @@
+name: Debian package
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source
+        run: |
+          python3 -m py_compile G213-RGB-Studio.py
+          bash -n packaging/build-deb.sh
+      - name: Build package
+        run: |
+          version=2.1.0
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          bash packaging/build-deb.sh "$version"
+          cd dist
+          sha256sum *.deb > SHA256SUMS
+          dpkg-deb --info *.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debian-package
+          path: dist/
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: debian-package
+          path: dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
