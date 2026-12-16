@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0
+
+- Hide the window on close while animations continue.
+- Reopen the existing instance from the launcher.
+- Persist and restore the last profile.
+- Optional background launch via desktop startup applications.
+- Runtime validation pending.
+
 ## 2.1.0
 
 - Native Debian package build with dependencies and scoped udev access.
