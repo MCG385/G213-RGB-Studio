@@ -49,7 +49,7 @@ Source: [upstream compatibility list](https://github.com/MatMoul/g810-led) and [
 
 The project owner reports successful operation on a physical G213 under Ubuntu. Individual effect-by-effect results and other keyboard models have not been independently verified.
 
-## Native desktop installation (2.1.0)
+## Native desktop installation (2.2.1)
 
 Download the Debian package from [Releases](https://github.com/MCG385/G213-RGB-Studio/releases) once a tagged release has been built, or build it locally:
 
@@ -57,7 +57,7 @@ Download the Debian package from [Releases](https://github.com/MCG385/G213-RGB-S
 git clone https://github.com/MCG385/G213-RGB-Studio.git
 cd G213-RGB-Studio
 bash packaging/build-deb.sh
-sudo apt install ./dist/g213-rgb-studio_2.1.0_all.deb
+sudo apt install ./dist/g213-rgb-studio_2.2.1_all.deb
 ```
 
 Reconnect the keyboard, then launch **G213 RGB Studio** from the desktop application menu or run `g213-rgb-studio`. No terminal or root privileges are required for normal use. Remove with `sudo apt remove g213-rgb-studio`. If you previously used the legacy installer, run `bash uninstall.sh` to remove its separate access rule.
@@ -84,7 +84,7 @@ python3 G213-RGB-Studio.py
 
 Choose an effect and click **Start / Anwenden**. Click a preview zone to set its color. Use **Stopp** to freeze the animation, **Aus** to turn lighting off, and the profile buttons to save or load settings.
 
-Closing the window hides it while software animations continue in the desktop session. Launch the application again to reopen the existing window. Use **Beenden** to fully exit. The last profile is saved under the XDG configuration directory. For optional login startup, add `g213-rgb-studio --background` to your desktop startup applications. This is a desktop-session background process, not a systemd service. Tray integration and automatic USB recovery are not implemented. Run it as your normal user, not root.
+The installed `g213-rgb-studio` launcher starts a detached process; closing the terminal should not stop animations. Closing the window hides it while software animations continue in the desktop session. Launch the application again to reopen the existing window. Use **Beenden** to fully exit. The last profile is saved under the XDG configuration directory. For optional login startup, add `g213-rgb-studio --background` to your desktop startup applications. This is a desktop-session background process, not a systemd service. Tray integration and automatic USB recovery are not implemented. Run it as your normal user, not root.
 
 ## Troubleshooting
 
