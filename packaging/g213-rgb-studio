@@ -1,2 +1,14 @@
 #!/bin/sh
-exec /usr/bin/python3 /usr/lib/g213-rgb-studio/G213-RGB-Studio.py "$@"
+# Start outside the calling terminal's session and close inherited streams.
+# The Python application forwards subsequent launches to its existing instance.
+exec /usr/bin/python3 -c '
+import os, subprocess, sys
+subprocess.Popen(
+    ["/usr/bin/python3", "/usr/lib/g213-rgb-studio/G213-RGB-Studio.py", *sys.argv[1:]],
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+    start_new_session=True,
+    close_fds=True,
+)
+' "$@"
