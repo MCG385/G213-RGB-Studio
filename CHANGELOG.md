@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+- Native Debian package build with dependencies and scoped udev access.
+- Desktop launcher, application icon and command-line entry point.
+- GitHub Actions package builds, checksums and tag-triggered releases.
+- Package installation validation pending.
+
 ## 2.0.0
 
 - Five-zone color control and live preview.
