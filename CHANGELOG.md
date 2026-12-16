@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.1
+
+- Detach the installed launcher from the calling terminal using a new process session and closed standard streams.
+- Serialize instance startup with a private runtime directory and advisory lock.
+- Terminal-close regression requires desktop hardware validation.
+
 ## 2.2.0
 
 - Hide the window on close while animations continue.
